@@ -103,8 +103,8 @@
   .surprised #mouth-smile { display: none; }
   #blush-l, #blush-r { transition: opacity 0.3s; }
   .blush #blush-l, .blush #blush-r { opacity: 0.85; }
-  #hand-r { transform-box: fill-box; transform-origin: 50% 90%; }
-  #hand-r.waving { animation: wave 1.1s ease-in-out; }
+  #hand-r { transform-box: fill-box; transform-origin: 50% 100%; }
+  #hand-r.waving { animation: wave 1.7s ease-in-out; }
   #zip { transition: transform 0.35s ease; }
   #zip.up { transform: translateY(-18px); }
   #flame { transform-box: fill-box; transform-origin: 50% 0; animation: flame 0.4s ease-in-out infinite; }
@@ -116,7 +116,16 @@
   @keyframes hop { 0% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.08, 0.92); } 45% { transform: translateY(-46px) scale(0.95, 1.05); } 100% { transform: translateY(0) scale(1, 1); } }
   @keyframes flip { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
   @keyframes roll { to { transform: rotate(360deg); } }
-  @keyframes wave { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-24deg); } 40% { transform: rotate(14deg); } 60% { transform: rotate(-18deg); } 80% { transform: rotate(10deg); } }
+  /* raise the hand beside the head, wave it side to side, then lower it */
+  @keyframes wave {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    16% { transform: translate(40px, -66px) rotate(-8deg); }
+    30% { transform: translate(40px, -66px) rotate(32deg); }
+    44% { transform: translate(40px, -66px) rotate(-30deg); }
+    58% { transform: translate(40px, -66px) rotate(32deg); }
+    72% { transform: translate(40px, -66px) rotate(-22deg); }
+    84% { transform: translate(40px, -66px) rotate(0deg); }
+  }
   @keyframes flame { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.62); } }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
   @media (max-width: 600px) { #stage { height: 420px; padding-top: 72px; } nav a.wide { display: none; } }
@@ -161,8 +170,16 @@
             <rect x="198" y="206" width="64" height="6" rx="3" fill="#FF6A5C" opacity="0.55"/>
             <path d="M230 206 V 282" stroke="#16161A" stroke-width="4" stroke-linecap="round"/>
             <rect id="zip" x="226.5" y="244" width="7" height="12" rx="2.5" fill="#D5D9DF"/>
-            <circle cx="164" cy="248" r="13" fill="url(#silver)"/>
-            <g id="hand-r"><circle cx="296" cy="240" r="13" fill="url(#silver)"/><circle cx="292" cy="236" r="5" fill="#FFFFFF" opacity="0.7"/></g>
+            <g id="hand-l">
+              <ellipse cx="176" cy="244" rx="5" ry="7.5" transform="rotate(30 176 244)" fill="url(#silver)"/>
+              <ellipse cx="164" cy="248" rx="12.5" ry="14.5" fill="url(#silver)"/>
+              <ellipse cx="160" cy="243" rx="4" ry="3.5" fill="#FFFFFF" opacity="0.75"/>
+            </g>
+            <g id="hand-r">
+              <ellipse cx="284" cy="236" rx="5" ry="7.5" transform="rotate(-30 284 236)" fill="url(#silver)"/>
+              <ellipse cx="296" cy="240" rx="12.5" ry="14.5" fill="url(#silver)"/>
+              <ellipse cx="292" cy="235" rx="4" ry="3.5" fill="#FFFFFF" opacity="0.75"/>
+            </g>
             <g id="head">
               <g id="hair" fill="url(#hairg)" stroke="#6B717B" stroke-opacity="0.6" stroke-linejoin="round">
                 <path d="M166 128 Q 146 106 124 92 Q 156 96 186 112 Z"/>
@@ -267,7 +284,7 @@
   function play(cls, ms) { act.classList.remove(cls); void act.getBoundingClientRect(); act.classList.add(cls); setTimeout(() => act.classList.remove(cls), ms); }
   const moodTimers = {};
   function mood(cls, ms) { svg.classList.add(cls); clearTimeout(moodTimers[cls]); moodTimers[cls] = setTimeout(() => svg.classList.remove(cls), ms); }
-  function wave() { handR.classList.remove("waving"); void handR.getBoundingClientRect(); handR.classList.add("waving"); setTimeout(() => handR.classList.remove("waving"), 1100); }
+  function wave() { handR.classList.remove("waving"); void handR.getBoundingClientRect(); handR.classList.add("waving"); setTimeout(() => handR.classList.remove("waving"), 1700); }
   function zip() { zipPull.classList.add("up"); setTimeout(() => zipPull.classList.remove("up"), 900); }
   function fx(char, cls, n) {
     const box = svg.getBoundingClientRect(), st = stage.getBoundingClientRect();
