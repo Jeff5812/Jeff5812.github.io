@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ifiok Columba | Building from 2078</title>
-<meta name="description" content="Explore a red city at night, watch an AI core rebuild its skyline, and print a tower of your own.">
+<meta name="description" content="Explore Ifiok Columba's 3D city of web apps, AI agents, and automation projects.">
 <meta name="theme-color" content="#0B0508">
 <meta property="og:title" content="Ifiok Columba | Building from 2078">
-<meta property="og:description" content="Explore a red city at night, watch an AI core rebuild its skyline, and print a tower of your own.">
+<meta property="og:description" content="Explore Ifiok Columba's 3D city of web apps, AI agents, and automation projects.">
 <meta property="og:image" content="https://jeff5812.github.io/og.png">
 <meta property="og:url" content="https://jeff5812.github.io/">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,157 +23,420 @@
 </script>
 <style>
   @font-face { font-family: "Outfit"; src: url("fonts/outfit-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  :root { --bg: #0B0508; --ink: #FFF4EC; --red: #E5252A; --coral: #FF5A48; }
+  :root { --bg: #0B0508; --ink: #FFF4EC; --muted: rgba(255,244,236,0.68); --red: #E5252A; --coral: #FF5A48; --line: rgba(240,40,30,0.6); }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
   body { font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
-  #city { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; opacity: 0; transition: opacity 0.9s ease; }
+  button { font: inherit; color: inherit; }
+  #city { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; opacity: 0; transition: opacity 0.9s ease; cursor: grab; }
+  #city.pointer { cursor: pointer; }
   #city.dragging { cursor: grabbing; }
   .ready #city { opacity: 1; }
-  .shade { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(11,5,8,0.86) 0%, rgba(11,5,8,0.5) 30%, rgba(11,5,8,0) 55%); }
-  .panel { position: fixed; left: clamp(22px, 5.5vw, 84px); top: 50%; transform: translateY(-50%); max-width: min(640px, 88vw); pointer-events: none; }
+  .shade { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(11,5,8,0.84) 0%, rgba(11,5,8,0.42) 28%, rgba(11,5,8,0) 50%); }
+
+  .intro { position: fixed; left: clamp(20px, 5vw, 76px); top: clamp(22px, 9vh, 96px); max-width: min(520px, 88vw); pointer-events: none; }
   .bar { width: 46px; height: 4px; border-radius: 2px; background: var(--red); }
-  h1 { margin: 20px 0 10px; font-weight: 600; font-size: clamp(30px, 3.7vw, 56px); line-height: 1.06; letter-spacing: -0.012em; }
-  .bio { margin: 0; font-weight: 500; font-size: clamp(18px, 1.85vw, 27px); color: var(--coral); }
-  .hint { margin: 26px 0 0; max-width: 32ch; font-size: 15px; line-height: 1.5; color: rgba(255,244,236,0.64); }
-  .links { display: flex; gap: 22px; margin-top: 18px; pointer-events: auto; }
-  .links a { color: var(--ink); text-decoration: none; font-weight: 500; font-size: 15px; padding-bottom: 3px; border-bottom: 1px solid rgba(229,37,42,0.7); transition: border-color 0.2s, color 0.2s; }
-  .links a:hover, .links a:focus-visible { color: #fff; border-color: var(--coral); outline: none; }
+  h1 { margin: 18px 0 8px; font-weight: 600; font-size: clamp(30px, 3.6vw, 54px); line-height: 1.06; letter-spacing: -0.012em; }
+  .bio { margin: 0; font-weight: 500; font-size: clamp(18px, 1.8vw, 26px); color: var(--coral); }
+  .hint { margin: 20px 0 0; max-width: 36ch; font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; pointer-events: auto; }
+  .menu button, .panel-btn { cursor: pointer; font-weight: 500; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(11,5,8,0.6); transition: background 0.2s, border-color 0.2s; }
+  .menu button:hover, .menu button:focus-visible, .panel-btn:hover, .panel-btn:focus-visible, .menu button[aria-pressed="true"] { background: var(--red); border-color: var(--red); outline: none; }
+
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .tag { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; white-space: nowrap; font-weight: 500; font-size: 13px; line-height: 1; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(11,5,8,0.76); color: var(--ink); opacity: 0; transition: background 0.2s, border-color 0.2s, opacity 0.35s; will-change: transform; }
+  .tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 9px; background: var(--line); }
+  .tag.muted { border-color: rgba(201,205,211,0.42); color: rgba(255,244,236,0.82); }
+  .tag.muted::after { background: rgba(201,205,211,0.42); }
+  .tag.on { opacity: 1; }
+  .tag.dim { opacity: 0.22; pointer-events: none; }
+  .tag.hot, .tag:hover, .tag:focus-visible { background: var(--red); border-color: var(--red); outline: none; opacity: 1; }
+
+  #info { position: fixed; right: clamp(14px, 3vw, 44px); top: 50%; width: min(390px, 90vw); max-height: 78vh; overflow: auto; box-sizing: border-box; padding: 22px 22px 18px; border-radius: 18px; border: 1px solid rgba(240,40,30,0.42); background: rgba(16,8,10,0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transform: translate(14px, -50%); transition: opacity 0.35s ease, transform 0.35s ease; }
+  #info.open { opacity: 1; pointer-events: auto; transform: translate(0, -50%); }
+  #info h2 { margin: 0 0 12px; font-weight: 600; font-size: 24px; line-height: 1.2; padding-right: 36px; }
+  #info p { margin: 0 0 12px; color: var(--muted); font-size: 15.5px; line-height: 1.58; }
+  #info .links { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 16px 0 4px; }
+  #info a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; font-weight: 500; }
+  #info a:hover, #info a:focus-visible { border-color: var(--coral); outline: none; }
+  #info ul { list-style: none; margin: 0; padding: 0; }
+  #info li { margin: 0 0 10px; }
+  #info li .k { color: var(--muted); margin-right: 8px; }
+  #info .list button { display: block; width: 100%; text-align: left; cursor: pointer; padding: 9px 0; border: 0; border-bottom: 1px solid rgba(240,40,30,0.18); background: none; font-size: 15.5px; }
+  #info .list button:hover, #info .list button:focus-visible { color: var(--coral); outline: none; }
+  #info .row { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+  #info .close { position: absolute; right: 14px; top: 14px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(240,40,30,0.4); background: none; cursor: pointer; font-size: 0; }
+  #info .close::before, #info .close::after { content: ""; position: absolute; left: 9px; top: 15px; width: 13px; height: 1.5px; background: var(--ink); transform: rotate(45deg); }
+  #info .close::after { transform: rotate(-45deg); }
+  #info .close:hover, #info .close:focus-visible { background: var(--red); outline: none; }
+
   .still { display: none; position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
   .fallback .still { display: block; }
-  .fallback #city, .fallback .hint { display: none; }
+  .fallback #city, .fallback .hint, .fallback #labels { display: none; }
+
   @media (max-aspect-ratio: 11/10) {
-    .shade { background: linear-gradient(180deg, rgba(11,5,8,0.9) 0%, rgba(11,5,8,0.55) 26%, rgba(11,5,8,0) 46%); }
-    .panel { top: max(26px, env(safe-area-inset-top)); transform: none; }
-    h1 { margin-top: 16px; }
-    .hint { margin-top: 16px; font-size: 14px; }
+    .shade { background: linear-gradient(180deg, rgba(11,5,8,0.9) 0%, rgba(11,5,8,0.5) 30%, rgba(11,5,8,0) 48%); }
+    .intro { top: max(18px, env(safe-area-inset-top)); }
+    h1 { margin-top: 14px; }
+    .hint { margin-top: 12px; font-size: 14px; }
+    .menu { margin-top: 12px; }
+    .menu button { font-size: 13px; padding: 7px 12px; }
+    #info { left: 10px; right: 10px; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; max-height: 44vh; transform: translateY(14px); }
+    #info.open { transform: none; }
+    .tag { font-size: 12px; padding: 5px 9px; }
+    .panel-open .hint { display: none; }
   }
 </style>
 </head>
 <body>
-<img class="still" src="banner.webp" loading="lazy" alt="A glowing AI core prints red towers above a city at night beneath “Hi, I’m Ifiok Columba” and “Building from 2078.”">
-<canvas id="city" role="img" aria-label="Explore a red city at night, watch an AI core rebuild its skyline, and print a tower of your own."></canvas>
+<img class="still" src="banner.webp" loading="lazy" alt="A red city at night, with an AI core powering project towers and a radio mast nearby.">
+<canvas id="city" role="img" aria-label="Explore Ifiok Columba's 3D city of web apps, AI agents, and automation projects."></canvas>
 <div class="shade"></div>
-<main class="panel">
+<div id="labels"></div>
+<header class="intro">
   <div class="bar"></div>
   <h1>Hi, I’m Ifiok Columba</h1>
   <p class="bio">Building from 2078</p>
-  <p class="hint">Drag to look around, zoom to explore, and tap or click the ground to build.</p>
-  <nav class="links">
-    <a href="https://github.com/Jeff5812">GitHub</a>
-    <a href="https://ifiok-portfolio.vercel.app">Portfolio</a>
+  <p class="hint">Hover or tap landmarks to explore; drag to look around, pinch or scroll to zoom.</p>
+  <nav class="menu" aria-label="Sections">
+    <button type="button" data-open="about">About Ifiok</button>
+    <button type="button" data-open="projects">Projects</button>
+    <button type="button" data-open="tools">Tools</button>
+    <button type="button" data-open="contact">Contact</button>
+    <button type="button" id="tour" aria-pressed="false">Start tour</button>
   </nav>
-</main>
+</header>
+<aside id="info" aria-live="polite"></aside>
 <script>
   // No WebGL, an old browser or a blocked CDN: show the rendered banner instead.
   setTimeout(function () { if (!window.sceneStarted) document.documentElement.classList.add("fallback"); }, 9000);
 </script>
 <script type="module">
-  import { createScene } from "./scene.js";
+  import { PROJECTS, ALL_PROJECTS, ABOUT, TOOLS, NODE_NAMES, CONTACT, UI, LAYOUT } from "./content.js";
 
-  const canvas = document.getElementById("city");
   const root = document.documentElement;
+  const canvas = document.getElementById("city");
+  const info = document.getElementById("info");
+  const labelLayer = document.getElementById("labels");
+  const tourBtn = document.getElementById("tour");
+  const intro = document.querySelector(".intro");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const byId = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  let dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5);
-  let scene;
+  const kindOf = (id) => (id === "about" || id === "tools" || id === "contact" ? id : "project");
+
+  // ---------- panels (these work even without the 3D scene)
+  function h(tag, props = {}, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+      else if (k in e && k !== "list") e[k] = v; else e.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) if (kid != null) e.append(kid);
+    return e;
+  }
+  const link = (text, href) => h("a", { href, textContent: text, target: href.startsWith("mailto:") ? "_self" : "_blank", rel: "noopener" });
+  let current = null;
+  function panelFor(kind, id) {
+    if (kind === "project") {
+      const p = byId[id], i = PROJECTS.indexOf(p);
+      return [
+        h("h2", { textContent: p.name }),
+        h("p", { textContent: p.line }),
+        h("div", { className: "links" }, p.live ? link(UI.live, p.live) : null, link(UI.code, p.code)),
+        h("div", { className: "row" },
+          h("button", { className: "panel-btn", type: "button", textContent: UI.previous, on: { click: () => open("project", PROJECTS[(i + PROJECTS.length - 1) % PROJECTS.length].id) } }),
+          h("button", { className: "panel-btn", type: "button", textContent: UI.next, on: { click: () => open("project", PROJECTS[(i + 1) % PROJECTS.length].id) } })),
+      ];
+    }
+    if (kind === "about") return [h("h2", { textContent: UI.about }), ...ABOUT.map((t) => h("p", { textContent: t })),
+      h("div", { className: "links" }, h("button", { className: "panel-btn", type: "button", textContent: UI.projects, on: { click: () => open("projects") } }),
+        h("button", { className: "panel-btn", type: "button", textContent: UI.contact, on: { click: () => open("contact") } }))];
+    if (kind === "tools") return [h("h2", { textContent: UI.tools }), h("p", { textContent: TOOLS.join(", ") + "." })];
+    if (kind === "contact") return [h("h2", { textContent: UI.contact }),
+      h("ul", {}, CONTACT.map((c) => h("li", {}, h("span", { className: "k", textContent: c.label }), link(c.text, c.href))))];
+    if (kind === "projects") return [h("h2", { textContent: UI.projects }),
+      h("div", { className: "list" }, PROJECTS.map((p) => h("button", { type: "button", textContent: p.name, on: { click: () => open("project", p.id) } }))),
+      h("div", { className: "links" }, link(UI.allProjects, ALL_PROJECTS))];
+    return [];
+  }
+  function open(kind, id = kind, opts = {}) {
+    if (!opts.fromTour) stopTour();
+    current = { kind, id };
+    info.replaceChildren(h("button", { className: "close", type: "button", "aria-label": UI.close, on: { click: close } }), ...panelFor(kind, id));
+    info.classList.add("open");
+    root.classList.add("panel-open");
+    world?.focus(kind, id);
+  }
+  function close() {
+    current = null;
+    info.classList.remove("open");
+    root.classList.remove("panel-open");
+    world?.focus(null);
+  }
+  document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => open(b.dataset.open)));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { stopTour(); close(); } });
+
+  // ---------- tour
+  let touring = false, tourIndex = -1, tourNext = 0;
+  function startTour() { touring = true; tourNext = 0; tourBtn.textContent = UI.stopTour; tourBtn.setAttribute("aria-pressed", "true"); }
+  function stopTour() { if (!touring) return; touring = false; tourBtn.textContent = UI.tour; tourBtn.setAttribute("aria-pressed", "false"); }
+  tourBtn.addEventListener("click", () => (touring ? stopTour() : startTour()));
+
+  // ---------- the 3D city
+  let world = null;
   try {
-    scene = createScene(canvas, { width: innerWidth, height: innerHeight, pixelRatio: dpr, live: true, viewShift: 0 });
+    const { createScene, OVERVIEW } = await import("./scene.js");
+    world = setUpWorld(createScene, OVERVIEW);
   } catch (err) {
     root.classList.add("fallback");
-    throw err;
+    console.error(err);
   }
-  const { view, camera } = scene;
-  const target = { yaw: 0, pitch: 0 };
-  const sway = { x: 0, y: 0 };
-  let zoom = 1, baseRadius = 46, t = 0;
 
-  function layout() {
-    const w = innerWidth, h = innerHeight, aspect = w / h;
-    scene.resize(w, h);
-    const wide = aspect > 1.1;
-    view.shift = wide ? Math.min(0.17, 0.05 + (aspect - 1.1) * 0.13) : 0;
-    camera.fov = wide ? 34 : Math.min(62, 34 + (1.1 - aspect) * 40);
-    baseRadius = wide ? 46 : 52;
-  }
-  layout();
-  addEventListener("resize", layout);
+  function setUpWorld(createScene, OVERVIEW) {
+    let dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5);
+    const scene = createScene(canvas, { width: innerWidth, height: innerHeight, pixelRatio: dpr, live: true, viewShift: 0, landmarks: LAYOUT, dynamicShare: 0.1, sparkCount: 400, trafficShare: 0.8 });
+    const { view, state, camera } = scene;
+    const goal = { ...OVERVIEW, shift: 0, shiftY: 0 };
+    let wide = true, t = 0, lastInput = performance.now();
+    const shots = {};
 
-  // drag to look around, pinch or scroll to zoom, tap or click to build
-  const pointers = new Map();
-  let moved = 0, pinchFrom = 0, zoomFrom = 1;
-  const pinch = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  canvas.addEventListener("pointerdown", (e) => {
-    canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 1) moved = 0;
-    if (pointers.size === 2) { pinchFrom = pinch(); zoomFrom = zoom; moved = 99; }
-    canvas.classList.add("dragging");
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "mouse" && !reduce) { sway.x = (e.clientX / innerWidth) * 2 - 1; sway.y = (e.clientY / innerHeight) * 2 - 1; }
-    const p = pointers.get(e.pointerId);
-    if (!p) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y;
-    p.x = e.clientX; p.y = e.clientY;
-    moved += Math.abs(dx) + Math.abs(dy);
-    if (pointers.size === 1) {
-      target.yaw -= dx * 0.0055;
-      target.pitch = clamp(target.pitch + dy * 0.04, -7, 22);
-    } else if (pointers.size === 2 && pinchFrom) {
-      zoom = clamp((zoomFrom * pinchFrom) / Math.max(pinch(), 1), 0.55, 1.5);
+    function overviewGoal() {
+      const g = wide ? { ...OVERVIEW, ty: 2, elev: 0.46, dist: 62 } : { ...OVERVIEW, ty: 3, elev: 0.4, dist: 72 };
+      return { ...g, shift: wide ? 0.17 : 0, shiftY: wide ? 0 : -0.08 };
     }
-  });
-  function release(e) {
-    const tap = e.type === "pointerup" && pointers.size === 1 && moved < 8;
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) pinchFrom = 0;
-    if (!pointers.size) canvas.classList.remove("dragging");
-    if (tap) scene.build((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1, t);
-  }
-  canvas.addEventListener("pointerup", release);
-  canvas.addEventListener("pointercancel", release);
-  canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") sway.x = sway.y = 0; });
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom = clamp(zoom * Math.exp(e.deltaY * 0.001), 0.55, 1.5); }, { passive: false });
-  addEventListener("keydown", (e) => {
-    if (e.target.closest && e.target.closest("a")) return;
-    if (e.key === "ArrowLeft") target.yaw += 0.12;
-    else if (e.key === "ArrowRight") target.yaw -= 0.12;
-    else if (e.key === "ArrowUp") target.pitch = clamp(target.pitch + 1.5, -7, 22);
-    else if (e.key === "ArrowDown") target.pitch = clamp(target.pitch - 1.5, -7, 22);
-    else if (e.key === "+" || e.key === "=") zoom = clamp(zoom * 0.9, 0.55, 1.5);
-    else if (e.key === "-") zoom = clamp(zoom * 1.1, 0.55, 1.5);
-    else if (e.key === "Enter" || e.key === " ") {
-      const a = Math.random() * Math.PI * 2, r = 9 + Math.random() * 20;
-      scene.buildAt(Math.cos(a) * r, Math.sin(a) * r, t);
-    } else return;
-    e.preventDefault();
-  });
+    function layout() {
+      const w = innerWidth, hgt = innerHeight;
+      wide = w / hgt > 1.1;
+      scene.resize(w, hgt);
+      camera.fov = wide ? 34 : Math.min(64, 34 + (1.1 - w / hgt) * 42);
+      for (const L of scene.landmarks) shots[L.id] = scene.focusOf(L.id, { dist: wide ? 36 : 42, side: 0.55, elev: 0.36 });
+      shots.about = { ...scene.focusOf("about"), dist: wide ? 42 : 50 };
+      shots.tools = { ...scene.focusOf("tools"), dist: wide ? 46 : 54 };
+      if (!current) Object.assign(goal, overviewGoal());
+      else focus(current.kind, current.id);
+    }
 
-  // render loop: time only moves while the tab is visible
-  const speed = reduce ? 0.35 : 1;
-  let last = performance.now(), frames = 0, slowSince = 0;
-  function frame(now) {
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    t += dt * speed;
-    const k = 1 - Math.pow(0.002, dt);
-    view.yaw += (target.yaw - view.yaw) * k;
-    view.pitch += (target.pitch - view.pitch) * k;
-    view.radius += (baseRadius * zoom - view.radius) * k;
-    const ks = 1 - Math.pow(0.08, dt);
-    view.swayX += (sway.x - view.swayX) * ks;
-    view.swayY += (sway.y - view.swayY) * ks;
-    scene.render(t);
-    if (!window.sceneStarted) { window.sceneStarted = true; root.classList.add("ready"); }
-    // a slow device gets fewer pixels
-    frames++;
-    if (frames > 30 && dt > 0.034 && dpr > 1) {
-      if (!slowSince) slowSince = now;
-      if (now - slowSince > 1500) { dpr = 1; scene.setPixelRatio(1); }
-    } else slowSince = 0;
+    // labels
+    const tags = [];
+    function tag(id, text, anchor, muted) {
+      const el = h("button", { type: "button", className: "tag" + (muted ? " muted" : ""), textContent: text,
+        on: { click: (e) => { e.stopPropagation(); lastInput = performance.now(); open(kindOf(id), id); },
+              pointerenter: () => (hoverTag = id), pointerleave: () => (hoverTag = null),
+              focus: () => (hoverTag = id), blur: () => (hoverTag = null) } });
+      labelLayer.append(el);
+      tags.push({ id, el, anchor, w: 0, h: 0 });
+    }
+    let hoverTag = null;
+    for (const p of PROJECTS) tag(p.id, p.name, () => scene.anchorOf(p.id));
+    tag("contact", UI.contact, () => scene.anchorOf("contact"));
+    tag("about", UI.about, () => scene.anchorOf("about"));
+    scene.nodes.forEach((n, i) => tag("tools", NODE_NAMES[i], () => n.anchor, true));
+
+    // power-up on arrival: the core lights the towers one after another
+    const order = [...scene.landmarks].sort((a, b) => Math.atan2(a.center.x, a.center.z) - Math.atan2(b.center.x, b.center.z));
+    const introStart = order.map((L, i) => ({ id: L.id, at: reduce ? -10 : 0.9 + i * 0.32 }));
+
+    // what the core is doing
+    let fire = null;          // { to: () => Vector3, start }
+    let hovered = null, pointerNDC = null;
+    const aimPoint = scene.corePosition();
+    let aimAmount = 0;
+
+    function focus(kind, id) {
+      if (!kind) { Object.assign(goal, overviewGoal()); return; }
+      if (kind === "projects") { Object.assign(goal, overviewGoal()); return; }
+      const key = kind === "project" ? id : kind;
+      const shot = shots[key] || scene.focusOf(key);
+      Object.assign(goal, shot, wide ? { shift: 0.05, shiftY: 0 } : { shift: 0, shiftY: 0.16 });
+      if (kind === "project" || kind === "contact") {
+        const L = scene.landmarks.find((x) => x.id === id);
+        fire = { to: () => scene.topOf(id), start: t };
+        scene.addRipple(L.center.x, L.center.z, t + 0.25);
+      } else if (kind === "tools") fire = { to: () => scene.nodes[1].anchor.clone().setY(scene.nodes[1].anchor.y - 1.9), start: t };
+      else fire = null;
+    }
+
+    layout();
+    addEventListener("resize", layout);
+    Object.assign(view, goal);
+    document.fonts.ready.then(() => tags.forEach((g) => { g.w = g.el.offsetWidth; g.h = g.el.offsetHeight; }));
+
+    // pointer: drag to look around, pinch or scroll to zoom, tap to explore
+    const pointers = new Map();
+    let moved = 0, pinchFrom = 0, distFrom = 0;
+    const pinch = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    const toNDC = (x, y) => ({ x: (x / innerWidth) * 2 - 1, y: -(y / innerHeight) * 2 + 1 });
+    canvas.addEventListener("pointerdown", (e) => {
+      lastInput = performance.now();
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) moved = 0;
+      if (pointers.size === 2) { pinchFrom = pinch(); distFrom = goal.dist; moved = 99; }
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse") pointerNDC = toNDC(e.clientX, e.clientY);
+      const p = pointers.get(e.pointerId);
+      if (!p) return;
+      lastInput = performance.now();
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 6) canvas.classList.add("dragging");
+      if (pointers.size === 1 && moved > 6) {
+        stopTour();
+        goal.yaw -= dx * 0.0055;
+        goal.elev = clamp(goal.elev + dy * 0.004, 0.06, 1.15);
+      } else if (pointers.size === 2 && pinchFrom) {
+        goal.dist = clamp((distFrom * pinchFrom) / Math.max(pinch(), 1), 14, 90);
+      }
+    });
+    function release(e) {
+      const tap = e.type === "pointerup" && pointers.size === 1 && moved < 8;
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinchFrom = 0;
+      if (!pointers.size) canvas.classList.remove("dragging");
+      if (tap) clickAt(toNDC(e.clientX, e.clientY));
+    }
+    canvas.addEventListener("pointerup", release);
+    canvas.addEventListener("pointercancel", release);
+    canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") pointerNDC = null; });
+    canvas.addEventListener("wheel", (e) => { e.preventDefault(); lastInput = performance.now(); goal.dist = clamp(goal.dist * Math.exp(e.deltaY * 0.001), 14, 90); }, { passive: false });
+    addEventListener("keydown", (e) => {
+      if (e.target.closest && e.target.closest("a, button")) return;
+      lastInput = performance.now();
+      if (e.key === "ArrowLeft") goal.yaw += 0.12;
+      else if (e.key === "ArrowRight") goal.yaw -= 0.12;
+      else if (e.key === "ArrowUp") goal.elev = clamp(goal.elev + 0.06, 0.06, 1.15);
+      else if (e.key === "ArrowDown") goal.elev = clamp(goal.elev - 0.06, 0.06, 1.15);
+      else return;
+      e.preventDefault();
+    });
+
+    function clickAt(ndc) {
+      lastInput = performance.now();
+      const hit = scene.pick(ndc.x, ndc.y);
+      if (!hit) return;
+      if (hit.kind === "landmark") open(kindOf(hit.id), hit.id);
+      else if (hit.kind === "building") {
+        scene.flashBuilding(hit.mesh, hit.instanceId, t);
+        const p = hit.point.clone();
+        fire = { to: () => p, start: t, short: true };
+      } else if (hit.kind === "ground") scene.buildAt(hit.point.x, hit.point.z, t);
+    }
+
+    // ---------- every frame
+    const speed = reduce ? 0.4 : 1;
+    let last = performance.now(), frames = 0, slowSince = 0;
+    const lerp = (a, b, k) => a + (b - a) * k;
+    function frame(now) {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      t += dt * speed;
+
+      // intro power-up, then everything stays lit
+      let rising = null;
+      for (const s of introStart) {
+        const p = clamp((t - s.at) / 1.0, 0, 1);
+        state.power[s.id] = p * p * (3 - 2 * p);
+        if (p > 0 && p < 1) rising = s.id;
+      }
+
+      // tour: visit the projects one by one; idle visitors get it automatically
+      if (!reduce && !touring && !current && now - lastInput > 14000 && t > 6) startTour();
+      if (touring && t >= tourNext) {
+        tourIndex = (tourIndex + 1) % PROJECTS.length;
+        open("project", PROJECTS[tourIndex].id, { fromTour: true });
+        tourNext = t + 5.5;
+      }
+
+      // hover: labels or the 3D objects under the mouse
+      hovered = hoverTag;
+      if (!hovered && pointerNDC && !pointers.size) {
+        const hit = scene.pick(pointerNDC.x, pointerNDC.y);
+        hovered = hit && hit.kind === "landmark" ? hit.id : null;
+        canvas.classList.toggle("pointer", !!hovered);
+        if (!hovered && hit && hit.kind !== "landmark") aimTarget = hit.point;
+        else aimTarget = null;
+      } else aimTarget = null;
+
+      // the core looks at whatever has attention: hover, then the open panel, then the mouse
+      const focusId = hovered || (current && current.kind !== "projects" ? current.id : null) || rising;
+      let want = null, wantAmount = 0;
+      if (focusId) {
+        want = focusId === "about" ? null : focusId === "tools" ? scene.nodes[1].anchor : scene.topOf(focusId);
+        wantAmount = want ? 1 : 0;
+      } else if (aimTarget) { want = aimTarget; wantAmount = 0.75; }
+      const ka = 1 - Math.pow(0.004, dt);
+      if (want) aimPoint.lerp(want, ka);
+      aimAmount = lerp(aimAmount, wantAmount, ka);
+      state.aim = aimPoint;
+      state.aimAmount = aimAmount;
+
+      // beam: a burst when something is opened or clicked, and during the power-up
+      let beamTo = null, beamAmount = 0;
+      if (fire) {
+        const age = t - fire.start, life = fire.short ? 0.8 : 1.7;
+        if (age > life) fire = null;
+        else { beamTo = fire.to(); beamAmount = Math.min(1, age / 0.15) * (1 - clamp((age - life + 0.6) / 0.6, 0, 1)); }
+      }
+      if (!beamTo && rising) { beamTo = scene.topOf(rising); beamAmount = 0.85; }
+      state.beam.to = beamTo;
+      state.beam.amount = beamAmount;
+      state.charge = lerp(state.charge, current?.kind === "about" || hovered === "about" ? 0.6 : beamAmount > 0 ? 0.35 : 0, ka);
+
+      // glow on hovered and selected things
+      for (const id of [...PROJECTS.map((p) => p.id), "contact", "about", "tools"]) {
+        const target = id === hovered ? 1 : current && current.id === id ? 0.6 : 0;
+        state.glow[id] = lerp(state.glow[id] || 0, target, ka);
+      }
+
+      // camera eases toward its goal; a slow drift keeps the overview alive
+      const kc = 1 - Math.pow(0.02, dt);
+      const drift = !current && !pointers.size && !reduce ? Math.sin(t * 0.12) * 0.0009 : 0;
+      goal.yaw += drift;
+      let dy = goal.yaw - view.yaw;
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      view.yaw += dy * kc;
+      for (const k of ["tx", "ty", "tz", "elev", "dist", "shift", "shiftY"]) view[k] = lerp(view[k], goal[k], kc);
+
+      scene.render(t);
+
+      // place labels, dim the ones hidden behind closer labels
+      const ib = intro.getBoundingClientRect();
+      const placed = [];
+      const introBox = { x: ib.x - 8, y: ib.y - 8, w: ib.width + 16, h: ib.height + 16 };
+      const items = tags.map((g) => {
+        const a = g.anchor();
+        const p = scene.project(a);
+        return { g, p, d: a.distanceTo(camera.position) };
+      }).sort((a, b) => a.d - b.d);
+      for (const { g, p } of items) {
+        const lit = g.id === "about" || g.id === "tools" || (state.power[g.id] ?? 1) > 0.92;
+        const onScreen = p.visible && p.x > -40 && p.x < innerWidth + 40 && p.y > 8 && p.y < innerHeight + 40;
+        g.el.style.transform = `translate(${Math.round(p.x - g.w / 2)}px, ${Math.round(p.y - g.h - 9)}px)`;
+        const rect = { x: p.x - g.w / 2, y: p.y - g.h - 9, w: g.w, h: g.h };
+        const underIntro = rect.x < introBox.x + introBox.w && rect.x + rect.w > introBox.x && rect.y < introBox.y + introBox.h && rect.y + rect.h > introBox.y;
+        const overlaps = placed.some((r) => rect.x < r.x + r.w + 4 && rect.x + rect.w + 4 > r.x && rect.y < r.y + r.h + 3 && rect.y + rect.h + 3 > r.y);
+        const hot = g.id === hovered || (current && current.id === g.id);
+        g.el.classList.toggle("on", lit && onScreen && !underIntro);
+        g.el.classList.toggle("dim", lit && onScreen && overlaps && !hot);
+        g.el.classList.toggle("hot", hot);
+        g.el.tabIndex = lit && onScreen && !underIntro ? 0 : -1;
+        if (lit && onScreen && !underIntro && (!overlaps || hot)) placed.push(rect);
+      }
+
+      if (!window.sceneStarted) { window.sceneStarted = true; root.classList.add("ready"); }
+      frames++;
+      if (frames > 40 && dt > 0.034 && dpr > 1) {
+        if (!slowSince) slowSince = now;
+        if (now - slowSince > 1500) { dpr = 1; scene.setPixelRatio(1); }
+      } else slowSince = 0;
+      requestAnimationFrame(frame);
+    }
+    let aimTarget = null;
     requestAnimationFrame(frame);
+    return { focus };
   }
-  requestAnimationFrame(frame);
 </script>
 </body>
 </html>
