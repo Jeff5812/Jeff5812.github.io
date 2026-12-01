@@ -1,7 +1,5 @@
-# C-01
+# Building from 2078
 
-The interactive build companion on [jeff5812.github.io](https://jeff5812.github.io): it follows your
-cursor, reacts to clicks, rolls on double-click, springs back when dragged, blushes when you rub its
-hair, waves when you type "hi", and falls asleep when left alone.
+Explore a red city at night, watch an AI core rebuild its skyline, and print a tower of your own.
 
-One `index.html`: hand-drawn SVG, CSS animations and a little JavaScript, no libraries.
+Live at [jeff5812.github.io](https://jeff5812.github.io). Built with three.js.

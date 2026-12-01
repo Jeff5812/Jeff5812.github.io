@@ -2,428 +2,178 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>C-01 · Ifiok Columba</title>
-<meta name="description" content="Meet C-01, the build companion of Ifiok Columba, software and AI automation engineer. Click it, drag it, rub its hair.">
-<meta property="og:title" content="C-01 · Ifiok Columba">
-<meta property="og:description" content="Meet C-01, Ifiok Columba's build companion. Click it, drag it, rub its hair.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F01010'/%3E%3Ccircle cx='22' cy='32' r='10' fill='%23121216' stroke='%232B2B31' stroke-width='4'/%3E%3Ccircle cx='42' cy='32' r='10' fill='%23121216' stroke='%232B2B31' stroke-width='4'/%3E%3Crect x='19' y='27' width='5' height='9' rx='2.5' fill='%23fff'/%3E%3Crect x='39' y='27' width='5' height='9' rx='2.5' fill='%23fff'/%3E%3C/svg%3E">
-<style>
-  :root {
-    --bg: #0d1117; --surface: #161b22; --border: #30363d; --fg: #e6edf3; --muted: #7d8590;
-    --accent: #f01010; --green: #3fb950; --focus: #1f6feb; --glow: rgba(240, 16, 16, 0.22);
-    color-scheme: dark;
-  }
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #ffffff; --surface: #f6f8fa; --border: #d1d9e0; --fg: #1f2328; --muted: #59636e;
-      --accent: #d30606; --green: #1a7f37; --focus: #0969da; --glow: rgba(240, 16, 16, 0.14);
-      color-scheme: light;
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ifiok Columba | Building from 2078</title>
+<meta name="description" content="Explore a red city at night, watch an AI core rebuild its skyline, and print a tower of your own.">
+<meta name="theme-color" content="#0B0508">
+<meta property="og:title" content="Ifiok Columba | Building from 2078">
+<meta property="og:description" content="Explore a red city at night, watch an AI core rebuild its skyline, and print a tower of your own.">
+<meta property="og:image" content="https://jeff5812.github.io/og.png">
+<meta property="og:url" content="https://jeff5812.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 29 16 16 30 3 16z' fill='%23F01010'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
     }
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+</script>
+<style>
+  @font-face { font-family: "Outfit"; src: url("fonts/outfit-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root { --bg: #0B0508; --ink: #FFF4EC; --red: #E5252A; --coral: #FF5A48; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
+  body { font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  #city { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; opacity: 0; transition: opacity 0.9s ease; }
+  #city.dragging { cursor: grabbing; }
+  .ready #city { opacity: 1; }
+  .shade { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(11,5,8,0.86) 0%, rgba(11,5,8,0.5) 30%, rgba(11,5,8,0) 55%); }
+  .panel { position: fixed; left: clamp(22px, 5.5vw, 84px); top: 50%; transform: translateY(-50%); max-width: min(640px, 88vw); pointer-events: none; }
+  .bar { width: 46px; height: 4px; border-radius: 2px; background: var(--red); }
+  h1 { margin: 20px 0 10px; font-weight: 600; font-size: clamp(30px, 3.7vw, 56px); line-height: 1.06; letter-spacing: -0.012em; }
+  .bio { margin: 0; font-weight: 500; font-size: clamp(18px, 1.85vw, 27px); color: var(--coral); }
+  .hint { margin: 26px 0 0; max-width: 32ch; font-size: 15px; line-height: 1.5; color: rgba(255,244,236,0.64); }
+  .links { display: flex; gap: 22px; margin-top: 18px; pointer-events: auto; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 500; font-size: 15px; padding-bottom: 3px; border-bottom: 1px solid rgba(229,37,42,0.7); transition: border-color 0.2s, color 0.2s; }
+  .links a:hover, .links a:focus-visible { color: #fff; border-color: var(--coral); outline: none; }
+  .still { display: none; position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+  .fallback .still { display: block; }
+  .fallback #city, .fallback .hint { display: none; }
+  @media (max-aspect-ratio: 11/10) {
+    .shade { background: linear-gradient(180deg, rgba(11,5,8,0.9) 0%, rgba(11,5,8,0.55) 26%, rgba(11,5,8,0) 46%); }
+    .panel { top: max(26px, env(safe-area-inset-top)); transform: none; }
+    h1 { margin-top: 16px; }
+    .hint { margin-top: 16px; font-size: 14px; }
   }
-  .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
-  a { color: var(--focus); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  header {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 16px; border-bottom: 1px solid var(--border); background: var(--surface);
-  }
-  .crumb { display: flex; align-items: center; gap: 8px; font-size: 16px; min-width: 0; }
-  .crumb img { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); }
-  .crumb b { font-weight: 600; }
-  nav { display: flex; gap: 16px; flex-shrink: 0; }
-  main { max-width: 880px; margin: 24px auto; padding: 0 16px; }
-  .box { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg); }
-  .box + .box { margin-top: 16px; }
-  .box-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 12px;
-  }
-  .pill { border: 1px solid var(--border); border-radius: 2em; padding: 0 10px; font-size: 12px; line-height: 22px; white-space: nowrap; }
-  .pill.on { color: var(--green); }
-  .pill.off { color: var(--muted); }
-  #stage {
-    position: relative; height: 460px; padding-top: 56px; display: grid; place-items: center; overflow: hidden;
-    background:
-      radial-gradient(circle at 50% 55%, var(--glow), transparent 60%),
-      linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 32px 32px,
-      linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 32px 32px;
-    background-blend-mode: normal;
-  }
-  #stage::before { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: 0.86; }
-  #drag { position: relative; z-index: 1; }
-  #drag.spring { transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  #c01 { display: block; width: min(280px, 58vw); height: auto; cursor: grab; touch-action: none; overflow: visible; }
-  #c01.held { cursor: grabbing; }
-  #c01:focus { outline: none; }
-  #c01:focus-visible { outline: 2px solid var(--focus); outline-offset: 8px; border-radius: 12px; }
-  #bubble {
-    position: absolute; z-index: 2; top: 20px; left: 50%; transform: translateX(-50%);
-    max-width: min(86%, 440px); padding: 8px 14px; border: 1px solid var(--border); border-radius: 12px;
-    background: var(--surface); font-size: 13px; box-shadow: 0 8px 24px rgba(1, 4, 9, 0.35);
-  }
-  #bubble[hidden] { display: none; }
-  #bubble::after {
-    content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg);
-    background: var(--surface); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-  }
-  .fx { position: absolute; z-index: 2; pointer-events: none; font-weight: 600; animation: rise 1.4s ease-out forwards; }
-  .fx.heart { color: var(--accent); font-size: 20px; }
-  .fx.z { color: var(--muted); font-size: 18px; }
-  @keyframes rise { from { opacity: 1; transform: translate(0, 0) scale(0.8); } to { opacity: 0; transform: translate(var(--dx, 0px), -90px) scale(1.2); } }
-  .hints { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--border); }
-  .hints span { border: 1px solid var(--border); border-radius: 2em; padding: 0 10px; font-size: 12px; line-height: 22px; color: var(--muted); }
-  #log { margin: 0; padding: 12px 16px; font-size: 12px; line-height: 1.7; min-height: 9.5em; white-space: pre-wrap; color: var(--fg); }
-  #log .p { color: var(--accent); }
-  #log .t { color: var(--muted); }
-  footer { max-width: 880px; margin: 0 auto 32px; padding: 0 16px; color: var(--muted); font-size: 12px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  /* C-01 */
-  #float { animation: float 3.6s ease-in-out infinite; }
-  .sleep #float { animation-duration: 7s; }
-  .held #float { animation-play-state: paused; }
-  #shadow { transform-box: fill-box; transform-origin: center; animation: shadow 3.6s ease-in-out infinite; }
-  #act { transform-box: fill-box; transform-origin: 50% 60%; }
-  #act.hop { animation: hop 0.6s cubic-bezier(0.3, 1.5, 0.6, 1); }
-  #act.flip { animation: flip 0.7s ease-in-out; }
-  #act.roll { animation: roll 0.9s cubic-bezier(0.5, 0, 0.3, 1); }
-  #head { transform-box: fill-box; transform-origin: 50% 75%; transition: transform 0.25s ease-out; }
-  .eye-move { transition: transform 0.12s ease-out; }
-  .eye-open { transform-box: fill-box; transform-origin: center; transition: transform 0.09s; }
-  .blinking .eye-open { transform: scaleY(0.1); }
-  .eye-happy, .eye-sleep, #mouth-o { display: none; }
-  .happy .eye-open, .sleep .eye-open { display: none; }
-  .happy .eye-happy, .sleep .eye-sleep, .surprised #mouth-o { display: inline; }
-  .surprised #mouth-smile { display: none; }
-  #blush-l, #blush-r { transition: opacity 0.3s; }
-  .blush #blush-l, .blush #blush-r { opacity: 0.85; }
-  #hand-r { transform-box: fill-box; transform-origin: 50% 100%; }
-  #hand-r.waving { animation: wave 1.7s ease-in-out; }
-  #zip { transition: transform 0.35s ease; }
-  #zip.up { transform: translateY(-18px); }
-  #flame { transform-box: fill-box; transform-origin: 50% 0; animation: flame 0.4s ease-in-out infinite; }
-  .sleep #flame { opacity: 0.3; }
-  #led { animation: pulse 2.2s ease-in-out infinite; }
-  .sleep #led { animation: none; opacity: 0.2; }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-  @keyframes shadow { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(0.8); opacity: 0.3; } }
-  @keyframes hop { 0% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.08, 0.92); } 45% { transform: translateY(-46px) scale(0.95, 1.05); } 100% { transform: translateY(0) scale(1, 1); } }
-  @keyframes flip { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
-  @keyframes roll { to { transform: rotate(360deg); } }
-  /* raise the hand beside the head, wave it side to side, then lower it */
-  @keyframes wave {
-    0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    16% { transform: translate(40px, -66px) rotate(-8deg); }
-    30% { transform: translate(40px, -66px) rotate(32deg); }
-    44% { transform: translate(40px, -66px) rotate(-30deg); }
-    58% { transform: translate(40px, -66px) rotate(32deg); }
-    72% { transform: translate(40px, -66px) rotate(-22deg); }
-    84% { transform: translate(40px, -66px) rotate(0deg); }
-  }
-  @keyframes flame { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.62); } }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-  @media (max-width: 600px) { #stage { height: 420px; padding-top: 72px; } nav a.wide { display: none; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <div class="crumb">
-    <img src="https://github.com/Jeff5812.png?size=64" alt="">
-    <span><a href="https://github.com/Jeff5812">Jeff5812</a> / <b>c-01</b></span>
-  </div>
-  <nav>
+<img class="still" src="banner.webp" loading="lazy" alt="A glowing AI core prints red towers above a city at night beneath “Hi, I’m Ifiok Columba” and “Building from 2078.”">
+<canvas id="city" role="img" aria-label="Explore a red city at night, watch an AI core rebuild its skyline, and print a tower of your own."></canvas>
+<div class="shade"></div>
+<main class="panel">
+  <div class="bar"></div>
+  <h1>Hi, I’m Ifiok Columba</h1>
+  <p class="bio">Building from 2078</p>
+  <p class="hint">Drag to look around, zoom to explore, and tap or click the ground to build.</p>
+  <nav class="links">
     <a href="https://github.com/Jeff5812">GitHub</a>
-    <a class="wide" href="https://ifiok-portfolio.vercel.app">Portfolio</a>
+    <a href="https://ifiok-portfolio.vercel.app">Portfolio</a>
   </nav>
-</header>
-
-<main>
-  <section class="box" aria-label="C-01 playground">
-    <div class="box-head mono"><span>c-01.svg · build companion</span><span id="pill" class="pill on">● online</span></div>
-    <div id="stage">
-      <div id="bubble" class="mono" hidden aria-hidden="true"></div>
-      <div id="drag">
-        <svg id="c01" viewBox="110 20 240 320" role="button" tabindex="0" aria-label="C-01, a small robot. Press Enter to play with it." xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#E4E7EB"/><stop offset="1" stop-color="#9BA1AB"/></linearGradient>
-            <linearGradient id="hairg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF0F3"/><stop offset="1" stop-color="#7C828C"/></linearGradient>
-            <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4A3D"/><stop offset="0.5" stop-color="#F01010"/><stop offset="1" stop-color="#9E0B07"/></linearGradient>
-            <radialGradient id="lens" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#3B3B44"/><stop offset="1" stop-color="#121216"/></radialGradient>
-            <radialGradient id="sheen" cx="0.3" cy="0.25" r="0.6"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
-            <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
-          </defs>
-          <ellipse id="shadow" cx="230" cy="324" rx="66" ry="10" fill="#000000"/>
-          <g id="float"><g id="act">
-            <ellipse id="flame" cx="230" cy="290" rx="13" ry="22" fill="#FF5A36" opacity="0.85" filter="url(#soft)"/>
-            <path d="M214 280 h32 l-5 9 h-22 z" fill="#2B2B31"/>
-            <rect x="184" y="212" width="92" height="72" rx="30" fill="url(#red)"/>
-            <rect x="184" y="212" width="92" height="72" rx="30" fill="url(#sheen)" opacity="0.45"/>
-            <rect x="194" y="204" width="72" height="24" rx="12" fill="#C80C07"/>
-            <rect x="198" y="206" width="64" height="6" rx="3" fill="#FF6A5C" opacity="0.55"/>
-            <path d="M230 206 V 282" stroke="#16161A" stroke-width="4" stroke-linecap="round"/>
-            <rect id="zip" x="226.5" y="244" width="7" height="12" rx="2.5" fill="#D5D9DF"/>
-            <g id="hand-l">
-              <ellipse cx="176" cy="244" rx="5" ry="7.5" transform="rotate(30 176 244)" fill="url(#silver)"/>
-              <ellipse cx="164" cy="248" rx="12.5" ry="14.5" fill="url(#silver)"/>
-              <ellipse cx="160" cy="243" rx="4" ry="3.5" fill="#FFFFFF" opacity="0.75"/>
-            </g>
-            <g id="hand-r">
-              <ellipse cx="284" cy="236" rx="5" ry="7.5" transform="rotate(-30 284 236)" fill="url(#silver)"/>
-              <ellipse cx="296" cy="240" rx="12.5" ry="14.5" fill="url(#silver)"/>
-              <ellipse cx="292" cy="235" rx="4" ry="3.5" fill="#FFFFFF" opacity="0.75"/>
-            </g>
-            <g id="head">
-              <g id="hair" fill="url(#hairg)" stroke="#6B717B" stroke-opacity="0.6" stroke-linejoin="round">
-                <path d="M166 128 Q 146 106 124 92 Q 156 96 186 112 Z"/>
-                <path d="M182 114 Q 168 86 158 56 Q 190 78 206 106 Z"/>
-                <path d="M200 108 Q 204 72 214 40 Q 228 74 232 104 Z"/>
-                <path d="M224 104 Q 248 76 272 48 Q 264 82 254 108 Z"/>
-                <path d="M250 108 Q 278 90 312 80 Q 294 102 278 118 Z"/>
-                <path d="M274 122 Q 306 112 338 116 Q 314 126 292 138 Z"/>
-              </g>
-              <circle id="led" cx="214" cy="44" r="4" fill="#FF3B30" filter="url(#glow)"/>
-              <rect x="148" y="104" width="164" height="118" rx="40" fill="url(#silver)"/>
-              <rect x="148" y="104" width="164" height="118" rx="40" fill="url(#sheen)"/>
-              <rect x="148.5" y="104.5" width="163" height="117" rx="39.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.6"/>
-              <rect x="148" y="156" width="164" height="16" fill="#F01010"/>
-              <rect x="224" y="160" width="12" height="10" rx="3" fill="#2B2B31"/>
-              <circle cx="196" cy="166" r="30" fill="url(#lens)" stroke="#2B2B31" stroke-width="8"/>
-              <circle cx="264" cy="166" r="30" fill="url(#lens)" stroke="#2B2B31" stroke-width="8"/>
-              <g class="eye-move">
-                <rect class="eye-open" x="189" y="154" width="14" height="24" rx="7" fill="#FFFFFF" filter="url(#glow)"/>
-                <path class="eye-happy" d="M187 170 q 9 -13 18 0" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none" filter="url(#glow)"/>
-                <path class="eye-sleep" d="M187 164 q 9 8 18 0" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/>
-              </g>
-              <g class="eye-move">
-                <rect class="eye-open" x="257" y="154" width="14" height="24" rx="7" fill="#FFFFFF" filter="url(#glow)"/>
-                <path class="eye-happy" d="M255 170 q 9 -13 18 0" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none" filter="url(#glow)"/>
-                <path class="eye-sleep" d="M255 164 q 9 8 18 0" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none"/>
-              </g>
-              <path d="M178 152 a 22 22 0 0 1 18 -10" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round" fill="none"/>
-              <path d="M246 152 a 22 22 0 0 1 18 -10" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round" fill="none"/>
-              <path id="mouth-smile" d="M221 204 q 9 7 18 0" stroke="#2B2B31" stroke-width="3" stroke-linecap="round" fill="none"/>
-              <ellipse id="mouth-o" cx="230" cy="205" rx="5" ry="6" fill="#2B2B31"/>
-              <ellipse id="blush-l" cx="172" cy="204" rx="9" ry="4.5" fill="#FF4D4D" opacity="0.35"/>
-              <ellipse id="blush-r" cx="288" cy="204" rx="9" ry="4.5" fill="#FF4D4D" opacity="0.35"/>
-            </g>
-          </g></g>
-        </svg>
-      </div>
-    </div>
-    <div class="hints mono" aria-hidden="true"><span>click</span><span>double-click</span><span>drag</span><span>rub my hair</span><span>type "hi"</span></div>
-  </section>
-
-  <section class="box" aria-label="C-01 log">
-    <div class="box-head mono"><span>~/c-01 $ tail -f events.log</span><span id="clock" class="pill"></span></div>
-    <pre id="log" class="mono"></pre>
-  </section>
-  <p id="sr" class="sr" aria-live="polite"></p>
 </main>
-
-<footer>C-01 is hand-drawn SVG with a little JavaScript. Built by <a href="https://github.com/Jeff5812">Ifiok Columba</a>.</footer>
-
 <script>
-(() => {
-  const svg = document.getElementById("c01");
-  const drag = document.getElementById("drag");
-  const act = document.getElementById("act");
-  const head = document.getElementById("head");
-  const handR = document.getElementById("hand-r");
-  const zipPull = document.getElementById("zip");
-  const stage = document.getElementById("stage");
-  const bubble = document.getElementById("bubble");
-  const logEl = document.getElementById("log");
-  const pill = document.getElementById("pill");
-  const sr = document.getElementById("sr");
-  const eyes = [...document.querySelectorAll(".eye-move")];
-  const lenses = [{ x: 196, y: 166 }, { x: 264, y: 166 }];
+  // No WebGL, an old browser or a blocked CDN: show the rendered banner instead.
+  setTimeout(function () { if (!window.sceneStarted) document.documentElement.classList.add("fallback"); }, 9000);
+</script>
+<script type="module">
+  import { createScene } from "./scene.js";
+
+  const canvas = document.getElementById("city");
+  const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lagos = (opts) => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", ...opts }).format(new Date());
-
-  // --- talking ---------------------------------------------------------
-  const lines = [
-    "the model suggests, the code decides.",
-    "status: open to remote roles & freelance.",
-    "building from 2078. the commute is wild.",
-    "blue-green deploy: switching traffic... done.",
-    "n8n workflow ran. 0 errors. nice.",
-    "if I don't know, I say so. no guessing.",
-    "git push --force? not on my watch.",
-    "beep boop. that's robot for 'hire Ifiok'.",
-  ];
-  let lastLine = -1, typing, hideTimer;
-  const pick = () => { let i; do { i = Math.floor(Math.random() * lines.length); } while (i === lastLine); lastLine = i; return lines[i]; };
-
-  function addLog(text) {
-    const row = document.createElement("div");
-    row.innerHTML = `<span class="t">${lagos({ hour: "2-digit", minute: "2-digit" })}</span> <span class="p">&gt;</span> `;
-    row.append(text);
-    logEl.prepend(row);
-    while (logEl.children.length > 7) logEl.lastChild.remove();
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  let dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5);
+  let scene;
+  try {
+    scene = createScene(canvas, { width: innerWidth, height: innerHeight, pixelRatio: dpr, live: true, viewShift: 0 });
+  } catch (err) {
+    root.classList.add("fallback");
+    throw err;
   }
+  const { view, camera } = scene;
+  const target = { yaw: 0, pitch: 0 };
+  const sway = { x: 0, y: 0 };
+  let zoom = 1, baseRadius = 46, t = 0;
 
-  function say(text) {
-    clearInterval(typing); clearTimeout(hideTimer);
-    bubble.hidden = false; bubble.textContent = "";
-    sr.textContent = text;
-    if (reduce) bubble.textContent = text;
-    else { let i = 0; typing = setInterval(() => { bubble.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 18); }
-    addLog(text);
-    hideTimer = setTimeout(() => { bubble.hidden = true; }, 3200 + text.length * 35);
+  function layout() {
+    const w = innerWidth, h = innerHeight, aspect = w / h;
+    scene.resize(w, h);
+    const wide = aspect > 1.1;
+    view.shift = wide ? Math.min(0.17, 0.05 + (aspect - 1.1) * 0.13) : 0;
+    camera.fov = wide ? 34 : Math.min(62, 34 + (1.1 - aspect) * 40);
+    baseRadius = wide ? 46 : 52;
   }
+  layout();
+  addEventListener("resize", layout);
 
-  // --- small helpers ---------------------------------------------------
-  function play(cls, ms) { act.classList.remove(cls); void act.getBoundingClientRect(); act.classList.add(cls); setTimeout(() => act.classList.remove(cls), ms); }
-  const moodTimers = {};
-  function mood(cls, ms) { svg.classList.add(cls); clearTimeout(moodTimers[cls]); moodTimers[cls] = setTimeout(() => svg.classList.remove(cls), ms); }
-  function wave() { handR.classList.remove("waving"); void handR.getBoundingClientRect(); handR.classList.add("waving"); setTimeout(() => handR.classList.remove("waving"), 1700); }
-  function zip() { zipPull.classList.add("up"); setTimeout(() => zipPull.classList.remove("up"), 900); }
-  function fx(char, cls, n) {
-    const box = svg.getBoundingClientRect(), st = stage.getBoundingClientRect();
-    for (let i = 0; i < n; i++) {
-      const s = document.createElement("span");
-      s.className = `fx ${cls}`; s.textContent = char; s.setAttribute("aria-hidden", "true");
-      s.style.left = `${box.left - st.left + box.width * (0.3 + Math.random() * 0.4)}px`;
-      s.style.top = `${box.top - st.top + box.height * 0.18}px`;
-      s.style.setProperty("--dx", `${(Math.random() - 0.5) * 60}px`);
-      s.style.animationDelay = `${i * 0.15}s`;
-      stage.append(s); setTimeout(() => s.remove(), 1600 + i * 150);
-    }
-  }
-
-  // --- looking at you --------------------------------------------------
-  function toSvg(x, y) { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(svg.getScreenCTM().inverse()); }
-  function look(x, y) {
-    if (svg.classList.contains("sleep")) return;
-    const p = toSvg(x, y);
-    eyes.forEach((eye, i) => {
-      const dx = p.x - lenses[i].x, dy = p.y - lenses[i].y, d = Math.hypot(dx, dy) || 1, m = Math.min(9, d / 14);
-      eye.style.transform = `translate(${(dx / d) * m}px, ${(dy / d) * m}px)`;
-    });
-    head.style.transform = `rotate(${Math.max(-6, Math.min(6, (p.x - 230) / 45))}deg)`;
-  }
-
-  (function blinkLoop() {
-    setTimeout(() => {
-      if (!svg.classList.contains("sleep")) { svg.classList.add("blinking"); setTimeout(() => svg.classList.remove("blinking"), 120); }
-      blinkLoop();
-    }, 2500 + Math.random() * 3500);
-  })();
-
-  // --- sleeping --------------------------------------------------------
-  let idleTimer, zzzTimer;
-  function sleep() {
-    svg.classList.add("sleep"); pill.textContent = "◐ sleeping"; pill.className = "pill off";
-    eyes.forEach((e) => { e.style.transform = ""; }); head.style.transform = "rotate(-4deg)";
-    say("zzz... (move or tap to wake me)");
-    zzzTimer = setInterval(() => fx("z", "z", 1), 1400);
-  }
-  function wake() {
-    clearTimeout(idleTimer);
-    if (svg.classList.contains("sleep")) {
-      svg.classList.remove("sleep"); clearInterval(zzzTimer);
-      pill.textContent = "● online"; pill.className = "pill on";
-      mood("happy", 900); say("oh! you're back.");
-    }
-    idleTimer = setTimeout(sleep, 25000);
-  }
-
-  // --- reactions -------------------------------------------------------
-  let clicks = 0;
-  const reactions = [
-    () => { play("hop", 600); mood("happy", 1400); say(pick()); },
-    () => { play("flip", 700); say(pick()); },
-    () => { zip(); mood("happy", 900); say("zipping up... shipped."); },
-    () => { wave(); mood("happy", 1200); say("hi! I'm C-01, Ifiok's build companion."); },
-  ];
-  function react() {
-    clicks++;
-    if (clicks % 10 === 0) { play("hop", 600); mood("happy", 1500); fx("♥", "heart", 3); say(`${clicks} clicks! you'd be great at QA.`); return; }
-    reactions[Math.floor(Math.random() * reactions.length)]();
-  }
-  function roll() { play("roll", 900); mood("happy", 1200); say("wheeee!"); }
-
-  // --- pointer: click, double-click, drag ------------------------------
-  let start = null, dragged = false, clickTimer = null;
-  svg.addEventListener("pointerdown", (e) => {
-    start = { x: e.clientX, y: e.clientY }; dragged = false;
-    svg.setPointerCapture(e.pointerId); drag.classList.remove("spring");
+  // drag to look around, pinch or scroll to zoom, tap or click to build
+  const pointers = new Map();
+  let moved = 0, pinchFrom = 0, zoomFrom = 1;
+  const pinch = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) moved = 0;
+    if (pointers.size === 2) { pinchFrom = pinch(); zoomFrom = zoom; moved = 99; }
+    canvas.classList.add("dragging");
   });
-  svg.addEventListener("pointermove", (e) => {
-    if (!start) return;
-    const dx = e.clientX - start.x, dy = e.clientY - start.y;
-    if (!dragged && Math.hypot(dx, dy) > 6) { dragged = true; svg.classList.add("held", "surprised"); say("whoa, where are we going?"); }
-    if (dragged) drag.style.transform = `translate(${dx}px, ${dy}px)`;
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse" && !reduce) { sway.x = (e.clientX / innerWidth) * 2 - 1; sway.y = (e.clientY / innerHeight) * 2 - 1; }
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (pointers.size === 1) {
+      target.yaw -= dx * 0.0055;
+      target.pitch = clamp(target.pitch + dy * 0.04, -7, 22);
+    } else if (pointers.size === 2 && pinchFrom) {
+      zoom = clamp((zoomFrom * pinchFrom) / Math.max(pinch(), 1), 0.55, 1.5);
+    }
   });
   function release(e) {
-    if (!start) return;
-    if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
-    start = null;
-    if (dragged) {
-      svg.classList.remove("held", "surprised");
-      drag.classList.add("spring"); drag.style.transform = "";
-      setTimeout(() => say("home sweet home."), 500);
-    } else if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; roll(); }
-    else clickTimer = setTimeout(() => { clickTimer = null; react(); }, 230);
+    const tap = e.type === "pointerup" && pointers.size === 1 && moved < 8;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchFrom = 0;
+    if (!pointers.size) canvas.classList.remove("dragging");
+    if (tap) scene.build((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1, t);
   }
-  svg.addEventListener("pointerup", release);
-  svg.addEventListener("pointercancel", release);
-
-  // --- petting: rub the hair -------------------------------------------
-  let rub = 0, rubAt = 0, petCooldown = 0;
-  document.getElementById("hair").addEventListener("pointermove", (e) => {
-    if (start) return;
-    const now = performance.now();
-    if (now - rubAt > 900) rub = 0;
-    rubAt = now; rub += Math.abs(e.movementX) + Math.abs(e.movementY);
-    if (rub > 140 && now > petCooldown) {
-      rub = 0; petCooldown = now + 2500;
-      mood("happy", 1500); mood("blush", 1500); fx("♥", "heart", 4); say("hehe, that tickles.");
-    }
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") sway.x = sway.y = 0; });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom = clamp(zoom * Math.exp(e.deltaY * 0.001), 0.55, 1.5); }, { passive: false });
+  addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("a")) return;
+    if (e.key === "ArrowLeft") target.yaw += 0.12;
+    else if (e.key === "ArrowRight") target.yaw -= 0.12;
+    else if (e.key === "ArrowUp") target.pitch = clamp(target.pitch + 1.5, -7, 22);
+    else if (e.key === "ArrowDown") target.pitch = clamp(target.pitch - 1.5, -7, 22);
+    else if (e.key === "+" || e.key === "=") zoom = clamp(zoom * 0.9, 0.55, 1.5);
+    else if (e.key === "-") zoom = clamp(zoom * 1.1, 0.55, 1.5);
+    else if (e.key === "Enter" || e.key === " ") {
+      const a = Math.random() * Math.PI * 2, r = 9 + Math.random() * 20;
+      scene.buildAt(Math.cos(a) * r, Math.sin(a) * r, t);
+    } else return;
+    e.preventDefault();
   });
 
-  // --- keyboard --------------------------------------------------------
-  let typed = "";
-  svg.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); react(); }
-    const step = { ArrowLeft: [-28, 0], ArrowRight: [28, 0], ArrowUp: [0, -28], ArrowDown: [0, 28] }[e.key];
-    if (step) {
-      e.preventDefault(); drag.classList.add("spring");
-      drag.style.transform = `translate(${step[0]}px, ${step[1]}px)`;
-      setTimeout(() => { drag.style.transform = ""; }, 600);
-    }
-  });
-  window.addEventListener("keydown", (e) => {
-    wake();
-    if (e.key.length !== 1) return;
-    typed = (typed + e.key.toLowerCase()).slice(-5);
-    if (/(^|[^a-z])(hi|hello|hey)$/.test(` ${typed}`)) { typed = ""; wave(); mood("happy", 1200); say("hi there! nice to meet you."); }
-  });
-
-  // --- waking and looking ----------------------------------------------
-  window.addEventListener("pointermove", (e) => { wake(); look(e.clientX, e.clientY); });
-  window.addEventListener("pointerdown", wake);
-
-  // --- clock and hello -------------------------------------------------
-  const clock = document.getElementById("clock");
-  const tick = () => { clock.textContent = `Nigeria ${lagos({ hour: "2-digit", minute: "2-digit" })} WAT`; };
-  tick(); setInterval(tick, 30000);
-
-  const h = new Date().getHours();
-  const hello = h < 5 ? "up late? same." : h < 12 ? "good morning!" : h < 17 ? "good afternoon!" : h < 22 ? "good evening!" : "up late? same.";
-  addLog("c-01 booted · v1.0");
-  addLog(`it's ${lagos({ hour: "2-digit", minute: "2-digit" })} in Nigeria, where Ifiok builds.`);
-  setTimeout(() => { wave(); say(`${hello} I'm C-01. click, drag, or rub my hair.`); }, 500);
-  wake();
-})();
+  // render loop: time only moves while the tab is visible
+  const speed = reduce ? 0.35 : 1;
+  let last = performance.now(), frames = 0, slowSince = 0;
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    t += dt * speed;
+    const k = 1 - Math.pow(0.002, dt);
+    view.yaw += (target.yaw - view.yaw) * k;
+    view.pitch += (target.pitch - view.pitch) * k;
+    view.radius += (baseRadius * zoom - view.radius) * k;
+    const ks = 1 - Math.pow(0.08, dt);
+    view.swayX += (sway.x - view.swayX) * ks;
+    view.swayY += (sway.y - view.swayY) * ks;
+    scene.render(t);
+    if (!window.sceneStarted) { window.sceneStarted = true; root.classList.add("ready"); }
+    // a slow device gets fewer pixels
+    frames++;
+    if (frames > 30 && dt > 0.034 && dpr > 1) {
+      if (!slowSince) slowSince = now;
+      if (now - slowSince > 1500) { dpr = 1; scene.setPixelRatio(1); }
+    } else slowSince = 0;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 </script>
 </body>
 </html>
